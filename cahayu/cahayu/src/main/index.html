@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Web Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --wa-bg-color: #eae6df;
+            --wa-header-bg: #f0f2f5;
+            --wa-search-bg: #fff;
+            --wa-border-color: #d1d7db;
+            --wa-message-sent: #d9fdd3;
+            --wa-message-received: #ffffff;
+            --wa-text-main: #111b21;
+            --wa-text-muted: #667781;
+            --wa-green: #00a884;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: var(--wa-header-bg);
+        }
+
+        /* ----- LEFT SIDEBAR (Daftar Chat) ----- */
+        .sidebar {
+            width: 30%;
+            min-width: 300px;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            border-right: 1px solid var(--wa-border-color);
+        }
+
+        .header {
+            height: 60px;
+            background-color: var(--wa-header-bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--wa-border-color);
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #dfe5e7;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+        }
+
+        .header-icons i {
+            color: #54656f;
+            font-size: 20px;
+            margin-left: 20px;
+            cursor: pointer;
+        }
+
+        .search-bar {
+            padding: 8px 12px;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--wa-border-color);
+        }
+
+        .search-input-container {
+            background-color: var(--wa-header-bg);
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .search-input-container i {
+            color: var(--wa-text-muted);
+            font-size: 14px;
+            margin-right: 15px;
+        }
+
+        .search-input-container input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+            color: var(--wa-text-main);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--wa-border-color);
+        }
+
+        .filter-btn {
+            background-color: var(--wa-header-bg);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            color: var(--wa-text-muted);
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background-color: #e7fce3;
+            color: var(--wa-green);
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--wa-header-bg);
+        }
+
+        .chat-item:hover, .chat-item.active {
+            background-color: var(--wa-header-bg);
+        }
+
+        .chat-details {
+            flex: 1;
+            margin-left: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .chat-header-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .chat-name {
+            font-size: 16px;
+            color: var(--wa-text-main);
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: var(--wa-text-muted);
+        }
+
+        .chat-message-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--wa-text-muted);
+        }
+
+        /* ----- RIGHT CHAT AREA ----- */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--wa-bg-color);
+            position: relative;
+        }
+
+        /* Background Pattern WhatsApp */
+        .chat-area::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            opacity: 0.06;
+            z-index: 0;
+        }
+
+        .chat-area-header {
+            z-index: 1;
+            background-color: var(--wa-header-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--wa-border-color);
+        }
+
+        .chat-user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 5%;
+            overflow-y: auto;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 65%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            position: relative;
+            line-height: 1.4;
+            color: var(--wa-text-main);
+            box-shadow: 0 1px 0.5px rgba(11,20,26,.13);
+        }
+
+        .message.received {
+            background-color: var(--wa-message-received);
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .message.sent {
+            background-color: var(--wa-message-sent);
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--wa-text-muted);
+            float: right;
+            margin-top: 5px;
+            margin-left: 10px;
+        }
+
+        .message.sent .message-time i {
+            color: #53bdeb; /* Blue checkmarks */
+            margin-left: 3px;
+        }
+
+        .chat-input-area {
+            z-index: 1;
+            background-color: var(--wa-header-bg);
+            min-height: 62px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-input-area i {
+            font-size: 24px;
+            color: #54656f;
+            cursor: pointer;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 9px 12px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            color: var(--wa-text-main);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="header">
+        <img src="https://ui-avatars.com/api/?name=Agung&background=random" alt="Profile" class="profile-img">
+        <div class="header-icons">
+            <i class="fa-solid fa-users"></i>
+            <i class="fa-solid fa-circle-notch"></i>
+            <i class="fa-solid fa-message"></i>
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </div>
+    </div>
+
+    <div class="search-bar">
+        <div class="search-input-container">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Cari atau mulai obrolan baru">
+        </div>
+    </div>
+
+    <div class="filter-buttons">
+        <button class="filter-btn active">Semua</button>
+        <button class="filter-btn">Belum dibaca 65</button>
+        <button class="filter-btn">Favorit</button>
+    </div>
+
+    <div class="chat-list">
+
+        <div class="chat-item active">
+            <img src="https://ui-avatars.com/api/?name=dontol&background=random" alt="dontol" class="profile-img">
+            <div class="chat-details">
+                <div class="chat-header-row">
+                    <span class="chat-name">dontol</span>
+                    <span class="chat-time">Kemarin</span>
+                </div>
+                <div class="chat-message-row">
+                    <span><i class="fa-solid fa-check-double" style="color: #53bdeb;"></i> berak?</span>
+                    <i class="fa-solid fa-thumbtack"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-item">
+            <img src="https://ui-avatars.com/api/?name=iis+fams&background=random" alt="iis fams" class="profile-img">
+            <div class="chat-details">
+                <div class="chat-header-row">
+                    <span class="chat-name">iis fam's 🏢🏡</span>
+                    <span class="chat-time">Kamis</span>
+                </div>
+                <div class="chat-message-row">
+                    <span><i class="fa-solid fa-check-double" style="color: #53bdeb;"></i> Anda: emg hrus stay disana ad po...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-item">
+            <img src="https://ui-avatars.com/api/?name=bintang&background=random" alt="bintang" class="profile-img">
+            <div class="chat-details">
+                <div class="chat-header-row">
+                    <span class="chat-name">bintang adk agung</span>
+                    <span class="chat-time">00.34</span>
+                </div>
+                <div class="chat-message-row">
+                    <span><i class="fa-solid fa-check-double"></i> bebas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-item">
+            <div class="profile-img" style="background-color: #8db5e2;"><i class="fa-solid fa-users"></i></div>
+            <div class="chat-details">
+                <div class="chat-header-row">
+                    <span class="chat-name">WGTIK Open Forum</span>
+                    <span class="chat-time" style="color: var(--wa-green);">Kemarin</span>
+                </div>
+                <div class="chat-message-row">
+                    <span>+62 856-0264-3352: PENDAFTARAN JADWAL...</span>
+                    <span style="background-color: var(--wa-green); color: white; padding: 2px 6px; border-radius: 10px; font-size: 12px;">12</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="chat-area">
+    <div class="chat-area-header">
+        <div class="chat-user-info">
+            <img src="https://ui-avatars.com/api/?name=dontol&background=random" alt="dontol" class="profile-img">
+            <span class="chat-name">dontol</span>
+        </div>
+        <div class="header-icons">
+            <i class="fa-solid fa-video"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+        <div class="message received">
+            bawa laptop ga
+            <span class="message-time">09.15</span>
+        </div>
+
+        <div class="message sent">
+            gk
+            <span class="message-time">09.15 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message received">
+            bawa g kck
+            <span class="message-time">09.16</span>
+        </div>
+
+        <div class="message sent">
+            bwa aja
+            <span class="message-time">09.16 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message sent">
+            sklian lprak ga
+            <span class="message-time">09.16 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message received">
+            yauda bawa lah
+            <span class="message-time">09.16</span>
+        </div>
+
+        <div class="message sent">
+            yauda bwalah
+            <span class="message-time">09.16 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message sent">
+            dh sna otw lah
+            <span class="message-time">09.16 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message sent">
+            beras
+            <span class="message-time">09.17 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message sent">
+            minyak
+            <span class="message-time">09.17 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+
+        <div class="message sent">
+            Imanyo
+            <span class="message-time">09.18 <i class="fa-solid fa-check-double"></i></span>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <i class="fa-regular fa-face-smile"></i>
+        <i class="fa-solid fa-paperclip"></i>
+        <div class="input-wrapper">
+            <input type="text" id="messageInput" placeholder="Ketik pesan">
+        </div>
+        <i class="fa-solid fa-microphone" id="sendBtn"></i>
+    </div>
+</div>
+
+<script>
+    const messageInput = document.getElementById('messageInput');
+    const chatMessages = document.getElementById('chat-messages');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Fungsi untuk mengirim pesan
+    function sendMessage() {
+        const text = messageInput.value.trim();
+        if (text !== '') {
+            // Mendapatkan waktu saat ini
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeStr = `${hours}.${minutes}`;
+
+            // Membuat elemen pesan baru
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message sent';
+            messageDiv.innerHTML = `
+                ${text}
+                <span class="message-time">${timeStr} <i class="fa-solid fa-check" style="color: #8c8c8c;"></i></span>
+            `;
+
+            // Menambahkan ke area chat
+            chatMessages.appendChild(messageDiv);
+
+            // Scroll otomatis ke bawah
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Kosongkan input
+            messageInput.value = '';
+
+            // Ubah icon kembali ke microphone
+            sendBtn.className = 'fa-solid fa-microphone';
+        }
+    }
+
+    // Listener jika menekan tombol Enter
+    messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    // Mengubah icon mic menjadi send saat mengetik
+    messageInput.addEventListener('input', function() {
+        if (this.value.trim() !== '') {
+            sendBtn.className = 'fa-solid fa-paper-plane';
+        } else {
+            sendBtn.className = 'fa-solid fa-microphone';
+        }
+    });
+
+    // Listener untuk tombol send/mic
+    sendBtn.addEventListener('click', function() {
+        if (messageInput.value.trim() !== '') {
+            sendMessage();
+        }
+    });
+
+    // Scroll ke paling bawah saat pertama kali diload
+    window.onload = function() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+</script>
+</body>
+</html>
